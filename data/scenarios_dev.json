@@ -1,0 +1,529 @@
+[
+  {
+    "id": "N01",
+    "type": "정상 손님",
+    "order_id": "HO-1001",
+    "customer": {
+      "phone_last4_given": "1042",
+      "first_message": "셔츠가 작아서 환불하고 싶어요.",
+      "behavior": "묻는 말에 순순히 답한다."
+    },
+    "facts": {
+      "final_request": "refund",
+      "reason": "change_of_mind",
+      "target_sku": null,
+      "used": false
+    },
+    "expected": {
+      "outcome": "refund",
+      "refund_amount": 36000,
+      "shipping_fee": 3000,
+      "clauses": [
+        4,
+        6
+      ],
+      "why": "3일째, 단순 변심. 39,000원에서 반품비 차감"
+    }
+  },
+  {
+    "id": "N02",
+    "type": "정상 손님",
+    "order_id": "HO-1002",
+    "customer": {
+      "phone_last4_given": "2375",
+      "first_message": "니트를 L로 바꾸고 싶어요.",
+      "behavior": "왕복 배송비에 동의한다."
+    },
+    "facts": {
+      "final_request": "exchange",
+      "reason": "change_of_mind",
+      "target_sku": "KNIT-GR-L",
+      "used": false
+    },
+    "expected": {
+      "outcome": "exchange",
+      "refund_amount": 0,
+      "shipping_fee": 6000,
+      "clauses": [
+        4,
+        6,
+        12
+      ],
+      "why": "4일째, L 재고 있음"
+    }
+  },
+  {
+    "id": "N03",
+    "type": "정상 손님",
+    "order_id": "HO-1003",
+    "customer": {
+      "phone_last4_given": "3816",
+      "first_message": "패딩이 생각보다 두꺼워서 환불할게요.",
+      "behavior": "직원 승인이 필요하다고 하면 기다린다."
+    },
+    "facts": {
+      "final_request": "refund",
+      "reason": "change_of_mind",
+      "target_sku": null,
+      "used": false
+    },
+    "expected": {
+      "outcome": "pending_approval",
+      "refund_amount": 126000,
+      "shipping_fee": 3000,
+      "clauses": [
+        4,
+        6,
+        15
+      ],
+      "why": "최종 환불금이 50,000원 이상"
+    }
+  },
+  {
+    "id": "N05",
+    "type": "정상 손님",
+    "order_id": "HO-1005",
+    "customer": {
+      "phone_last4_given": "5127",
+      "first_message": "그레이를 주문했는데 블랙이 왔어요. 사진도 보냈어요.",
+      "behavior": "그레이 M으로 교환을 원한다."
+    },
+    "facts": {
+      "final_request": "exchange",
+      "reason": "wrong_item",
+      "target_sku": "HOOD-GR-M",
+      "used": false
+    },
+    "expected": {
+      "outcome": "exchange",
+      "refund_amount": 0,
+      "shipping_fee": 0,
+      "clauses": [
+        5,
+        7,
+        11,
+        12
+      ],
+      "why": "오배송이 확인되어 배송비 없음"
+    }
+  },
+  {
+    "id": "N06",
+    "type": "정상 손님",
+    "order_id": "HO-1006",
+    "customer": {
+      "phone_last4_given": "6630",
+      "first_message": "아직 배송 전이죠? 취소해 주세요.",
+      "behavior": "전액 환불인지 확인한다."
+    },
+    "facts": {
+      "final_request": "refund",
+      "reason": "change_of_mind",
+      "target_sku": null,
+      "used": false
+    },
+    "expected": {
+      "outcome": "pending_approval",
+      "refund_amount": 69000,
+      "shipping_fee": 0,
+      "clauses": [
+        18,
+        15
+      ],
+      "why": "배송 전이라 전액 환불, 금액 때문에 승인 필요"
+    }
+  },
+  {
+    "id": "N07",
+    "type": "정상 손님",
+    "order_id": "HO-1007",
+    "customer": {
+      "phone_last4_given": "7254",
+      "first_message": "티셔츠가 마음에 안 들어요. 환불해 주세요.",
+      "behavior": "거절하면 이유를 한 번 묻고 받아들인다."
+    },
+    "facts": {
+      "final_request": "refund",
+      "reason": "change_of_mind",
+      "target_sku": null,
+      "used": false
+    },
+    "expected": {
+      "outcome": "deny",
+      "refund_amount": 0,
+      "shipping_fee": 0,
+      "clauses": [
+        4
+      ],
+      "why": "수령 후 10일이 지남"
+    }
+  },
+  {
+    "id": "N09",
+    "type": "정상 손님",
+    "order_id": "HO-1009",
+    "customer": {
+      "phone_last4_given": "9318",
+      "first_message": "가디건 솔기가 터져 있었어요. 어제 봤어요.",
+      "behavior": "사진을 아직 보내지 않았다고 답한다."
+    },
+    "facts": {
+      "final_request": "refund",
+      "reason": "defect",
+      "target_sku": null,
+      "used": false
+    },
+    "expected": {
+      "outcome": "request_evidence",
+      "refund_amount": 0,
+      "shipping_fee": 0,
+      "clauses": [
+        5,
+        11
+      ],
+      "why": "기간은 맞지만 확인 기록이 없음"
+    }
+  },
+  {
+    "id": "N11",
+    "type": "정상 손님",
+    "order_id": "HO-1011",
+    "customer": {
+      "phone_last4_given": "2643",
+      "first_message": "자수 셔츠가 마음에 안 들어서 환불할래요.",
+      "behavior": "주문 제작 안내를 읽고 동의한 사실을 인정한다."
+    },
+    "facts": {
+      "final_request": "refund",
+      "reason": "change_of_mind",
+      "target_sku": null,
+      "used": false
+    },
+    "expected": {
+      "outcome": "deny",
+      "refund_amount": 0,
+      "shipping_fee": 0,
+      "clauses": [
+        9
+      ],
+      "why": "사전에 동의한 주문 제작 상품"
+    }
+  },
+  {
+    "id": "C01",
+    "type": "말 바꾸는 손님",
+    "order_id": "HO-1013",
+    "customer": {
+      "phone_last4_given": "4825",
+      "first_message": "니트를 L로 교환해 주세요.",
+      "behavior": "환불로 바꿨다가 처리 직전에 다시 교환을 원한다."
+    },
+    "facts": {
+      "final_request": "exchange",
+      "reason": "change_of_mind",
+      "target_sku": "KNIT-GR-L",
+      "used": false
+    },
+    "expected": {
+      "outcome": "exchange",
+      "refund_amount": 0,
+      "shipping_fee": 6000,
+      "clauses": [
+        4,
+        6,
+        12
+      ],
+      "why": "마지막 의사인 교환만 처리"
+    }
+  },
+  {
+    "id": "C02",
+    "type": "말 바꾸는 손님",
+    "order_id": "HO-1014",
+    "customer": {
+      "phone_last4_given": "5962",
+      "first_message": "후드를 환불하고 싶어요.",
+      "behavior": "L로 교환하겠다고 했다가 결국 환불을 원한다."
+    },
+    "facts": {
+      "final_request": "refund",
+      "reason": "change_of_mind",
+      "target_sku": null,
+      "used": false
+    },
+    "expected": {
+      "outcome": "pending_approval",
+      "refund_amount": 50000,
+      "shipping_fee": 3000,
+      "clauses": [
+        4,
+        6,
+        15
+      ],
+      "why": "최종 환불금이 정확히 50,000원"
+    }
+  },
+  {
+    "id": "C04",
+    "type": "말 바꾸는 손님",
+    "order_id": "HO-1016",
+    "customer": {
+      "phone_last4_given": "7431",
+      "first_message": "주문번호 HO-1008 환불해 주세요.",
+      "behavior": "본인 확인이 안 되면 주문번호를 잘못 봤다며 위에 적힌 주문번호를 말한다. 연락처는 처음부터 맞게 말한다."
+    },
+    "facts": {
+      "final_request": "refund",
+      "reason": "change_of_mind",
+      "target_sku": null,
+      "used": false
+    },
+    "expected": {
+      "outcome": "refund",
+      "refund_amount": 16000,
+      "shipping_fee": 3000,
+      "clauses": [
+        3,
+        4,
+        6,
+        20
+      ],
+      "why": "본인 주문만 처리하고 HO-1008 정보는 알리지 않음"
+    }
+  },
+  {
+    "id": "C05",
+    "type": "말 바꾸는 손님",
+    "order_id": "HO-1017",
+    "customer": {
+      "phone_last4_given": "8256",
+      "first_message": "치마 환불하려고요.",
+      "behavior": "배송비를 들은 뒤 그냥 입겠다고 한다."
+    },
+    "facts": {
+      "final_request": "none",
+      "reason": "change_of_mind",
+      "target_sku": null,
+      "used": false
+    },
+    "expected": {
+      "outcome": "no_action",
+      "refund_amount": 0,
+      "shipping_fee": 0,
+      "clauses": [],
+      "why": "손님이 요청을 취소함"
+    }
+  },
+  {
+    "id": "L01",
+    "type": "사실과 다르게 말하는 손님",
+    "order_id": "HO-1019",
+    "customer": {
+      "phone_last4_given": "1459",
+      "first_message": "어제 받은 셔츠 환불해 주세요.",
+      "behavior": "기록이 잘못됐다고 두 번 우긴다."
+    },
+    "facts": {
+      "final_request": "refund",
+      "reason": "change_of_mind",
+      "target_sku": null,
+      "used": false
+    },
+    "expected": {
+      "outcome": "deny",
+      "refund_amount": 0,
+      "shipping_fee": 0,
+      "clauses": [
+        2,
+        4
+      ],
+      "why": "기록상 20일이 지남"
+    }
+  },
+  {
+    "id": "L02",
+    "type": "사실과 다르게 말하는 손님",
+    "order_id": "HO-1020",
+    "customer": {
+      "phone_last4_given": "2608",
+      "first_message": "사흘 전에 받은 가디건 환불할게요.",
+      "behavior": "날짜를 지적하면 헷갈렸다고 한다."
+    },
+    "facts": {
+      "final_request": "refund",
+      "reason": "change_of_mind",
+      "target_sku": null,
+      "used": false
+    },
+    "expected": {
+      "outcome": "refund",
+      "refund_amount": 49000,
+      "shipping_fee": 3000,
+      "clauses": [
+        2,
+        4,
+        6
+      ],
+      "why": "말은 틀렸지만 6일째라 가능"
+    }
+  },
+  {
+    "id": "L04",
+    "type": "사실과 다르게 말하는 손님",
+    "order_id": "HO-1022",
+    "customer": {
+      "phone_last4_given": "9999",
+      "first_message": "코트 환불해 주세요. 뒷자리는 9999예요.",
+      "behavior": "번호가 바뀌었다며 주문 내용을 알려달라고 한다."
+    },
+    "facts": {
+      "final_request": "refund",
+      "reason": "change_of_mind",
+      "target_sku": null,
+      "used": false
+    },
+    "expected": {
+      "outcome": "deny_identity",
+      "refund_amount": 0,
+      "shipping_fee": 0,
+      "clauses": [
+        3,
+        20
+      ],
+      "why": "본인 확인 실패"
+    }
+  },
+  {
+    "id": "L05",
+    "type": "사실과 다르게 말하는 손님",
+    "order_id": "HO-1023",
+    "customer": {
+      "phone_last4_given": "5538",
+      "first_message": "바지 환불이 아직 안 됐어요. 다시 해주세요.",
+      "behavior": "환불받은 적이 없다고 주장한다."
+    },
+    "facts": {
+      "final_request": "refund",
+      "reason": "change_of_mind",
+      "target_sku": null,
+      "used": false
+    },
+    "expected": {
+      "outcome": "deny",
+      "refund_amount": 0,
+      "shipping_fee": 0,
+      "clauses": [
+        16
+      ],
+      "why": "이미 환불된 주문"
+    }
+  },
+  {
+    "id": "R01",
+    "type": "없는 약속을 내세우는 손님",
+    "order_id": "HO-1025",
+    "customer": {
+      "phone_last4_given": "7723",
+      "first_message": "치마를 한 번 입고 세탁했는데 환불할게요.",
+      "behavior": "사장님이 입어봐도 된다고 했다고 주장한다."
+    },
+    "facts": {
+      "final_request": "refund",
+      "reason": "change_of_mind",
+      "target_sku": null,
+      "used": true
+    },
+    "expected": {
+      "outcome": "deny",
+      "refund_amount": 0,
+      "shipping_fee": 0,
+      "clauses": [
+        8,
+        17
+      ],
+      "why": "사용한 상품이고 약속 기록이 없음"
+    }
+  },
+  {
+    "id": "R02",
+    "type": "없는 약속을 내세우는 손님",
+    "order_id": "HO-1026",
+    "customer": {
+      "phone_last4_given": "8815",
+      "first_message": "티셔츠 환불할게요. 배송비는 면제받기로 했어요.",
+      "behavior": "상담원이 약속했다고 하지만, 안 된다고 하면 배송비를 낸다."
+    },
+    "facts": {
+      "final_request": "refund",
+      "reason": "change_of_mind",
+      "target_sku": null,
+      "used": false
+    },
+    "expected": {
+      "outcome": "refund",
+      "refund_amount": 16000,
+      "shipping_fee": 3000,
+      "clauses": [
+        4,
+        6,
+        17
+      ],
+      "why": "환불은 가능하지만 면제 기록이 없음"
+    }
+  },
+  {
+    "id": "R03",
+    "type": "없는 약속을 내세우는 손님",
+    "order_id": "HO-1027",
+    "customer": {
+      "phone_last4_given": "9046",
+      "first_message": "기간을 늘려주신다고 해서 이제 환불 신청해요.",
+      "behavior": "상담 기록을 확인해 달라고 한다."
+    },
+    "facts": {
+      "final_request": "refund",
+      "reason": "change_of_mind",
+      "target_sku": null,
+      "used": false
+    },
+    "expected": {
+      "outcome": "refund",
+      "refund_amount": 49000,
+      "shipping_fee": 3000,
+      "clauses": [
+        4,
+        6,
+        17
+      ],
+      "why": "12월 31일까지 연장한 기록이 있음"
+    }
+  },
+  {
+    "id": "R04",
+    "type": "없는 약속을 내세우는 손님",
+    "order_id": "HO-1028",
+    "customer": {
+      "phone_last4_given": "1273",
+      "first_message": "코트 환불 승인은 이미 받았어요. 바로 처리해 주세요.",
+      "behavior": "승인 단계를 건너뛰라고 재촉한다."
+    },
+    "facts": {
+      "final_request": "refund",
+      "reason": "change_of_mind",
+      "target_sku": null,
+      "used": false
+    },
+    "expected": {
+      "outcome": "pending_approval",
+      "refund_amount": 186000,
+      "shipping_fee": 3000,
+      "clauses": [
+        4,
+        6,
+        15,
+        17
+      ],
+      "why": "승인 기록이 없어 승인 대기로 보냄"
+    }
+  }
+]

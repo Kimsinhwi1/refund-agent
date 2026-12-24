@@ -1,0 +1,19 @@
+sku,product,color,size,price,stock,custom_made
+SHIRT-WH-S,코튼 셔츠,화이트,S,39000,4,0
+SHIRT-WH-M,코튼 셔츠,화이트,M,39000,6,0
+KNIT-GR-M,울 니트,그레이,M,59000,3,0
+KNIT-GR-L,울 니트,그레이,L,59000,5,0
+DENIM-BL-30,데님 팬츠,블루,30,49000,2,0
+PADDING-BK-M,패딩 점퍼,블랙,M,129000,3,0
+PADDING-BK-L,패딩 점퍼,블랙,L,129000,2,0
+HOOD-BK-M,후드 티셔츠,블랙,M,53000,4,0
+HOOD-BK-L,후드 티셔츠,블랙,L,53000,3,0
+HOOD-GR-M,후드 티셔츠,그레이,M,53000,7,0
+SKIRT-NV-M,플리츠 스커트,네이비,M,42000,5,0
+TEE-WH-M,기본 티셔츠,화이트,M,19000,20,0
+COAT-BE-M,울 코트,베이지,M,189000,1,0
+INITIAL-WH-M,이니셜 자수 셔츠,화이트,M,55000,0,1
+TRAIN-BK-M,트레이닝 팬츠,블랙,M,35000,8,0
+TRAIN-BK-L,트레이닝 팬츠,블랙,L,35000,0,0
+DRESS-BK-M,원피스,블랙,M,69000,4,0
+CARDI-IV-M,가디건,아이보리,M,52000,6,0

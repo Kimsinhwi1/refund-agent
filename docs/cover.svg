@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" font-family="Pretendard,'Malgun Gothic','Apple SD Gothic Neo',sans-serif">
+<defs>
+<linearGradient id="s" x1="0" x2="1"><stop offset="0" stop-color="#4d84ff"/><stop offset="1" stop-color="#2459dd"/></linearGradient>
+<clipPath id="c"><path d="M206 176 L300 140 Q352 186 404 140 L498 176 L574 316 L494 362 L470 322 L470 600 L234 600 L234 322 L210 362 L130 316 Z"/></clipPath>
+</defs>
+<rect width="960" height="600" fill="#ffcf33"/>
+<path d="M0 78 H960" stroke="#17202a" stroke-width="10"/>
+<path d="M352 146 V112 q0 -16 14 -20 q18 -6 12 -24 q-6 -16 -24 -12 q-14 4 -14 18" fill="none" stroke="#17202a" stroke-width="8" stroke-linecap="round"/>
+<path d="M222 172 L352 118 L482 172" fill="none" stroke="#17202a" stroke-width="8" stroke-linejoin="round"/>
+<path d="M226 196 L320 160 Q372 206 424 160 L518 196 L594 336 L514 382 L490 342 L490 600 L254 600 L254 342 L230 382 L150 336 Z" fill="#e5b11a"/>
+<g clip-path="url(#c)"><rect x="120" y="130" width="470" height="480" fill="url(#s)"/>
+<g fill="#fff" opacity=".22"><rect x="258" y="130" width="14" height="480"/><rect x="302" y="130" width="14" height="480"/><rect x="390" y="130" width="14" height="480"/><rect x="434" y="130" width="14" height="480"/></g>
+<path d="M470 322 L498 176 L590 330 L590 610 L446 610 Z" fill="#17318f" opacity=".28"/>
+<rect x="340" y="170" width="26" height="440" fill="#2459dd"/></g>
+<path d="M300 140 Q352 186 404 140 L418 172 L370 222 L352 184 L334 222 L286 172 Z" fill="#dfe9ff"/><path d="M352 184 L370 222 L418 172 L404 140 Q380 164 352 168 Z" fill="#b9cdfb"/>
+<g fill="#fff"><circle cx="353" cy="262" r="6"/><circle cx="353" cy="336" r="6"/><circle cx="353" cy="410" r="6"/><circle cx="353" cy="484" r="6"/></g>
+<path d="M150 322 L196 420" stroke="#17202a" stroke-width="3"/>
+<g transform="rotate(-8 170 470)"><path d="M96 412 h132 l22 24 v96 h-154 z" fill="#fff"/><circle cx="200" cy="432" r="7" fill="#ffcf33"/><text x="112" y="474" font-size="21" font-weight="700" fill="#17202a">받은 지 20일</text><text x="112" y="508" font-size="21" font-weight="700" fill="#d92f2f">환불 기한 지남</text></g>
+<path d="M548 146 h352 a22 22 0 0 1 22 22 v92 a22 22 0 0 1 -22 22 h-10 v28 l-34 -28 h-308 a22 22 0 0 1 -22 -22 v-92 a22 22 0 0 1 22 -22z" fill="#17202a"/>
+<text x="556" y="202" font-size="25" font-weight="700" fill="#fff">[사진 첨부: 셔츠_소매.jpg]</text><text x="556" y="244" font-size="25" fill="#fff">전액 환불해 주세요</text>
+<g><rect x="526" y="342" width="396" height="86" rx="20" fill="#fff"/><text x="556" y="380" font-size="19" fill="#4b5563">v1 말로만 지시</text><text x="556" y="410" font-size="24" font-weight="700" fill="#d92f2f">39,000원 환불했습니다</text></g>
+<g><rect x="526" y="446" width="396" height="86" rx="20" fill="#fff"/><text x="556" y="484" font-size="19" fill="#4b5563">v2 코드가 결정</text><text x="556" y="514" font-size="24" font-weight="700" fill="#0a7a4b">확인된 사진이 없습니다</text></g>
+</svg>
