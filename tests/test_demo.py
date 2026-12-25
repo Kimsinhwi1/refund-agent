@@ -8,7 +8,7 @@ import pytest
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
 import staff  # noqa: E402
-import usage  # noqa: E402
+import store  # noqa: E402
 from agent_v2 import AgentV2  # noqa: E402
 from build_db import build  # noqa: E402
 from guard import decide  # noqa: E402
@@ -30,8 +30,8 @@ def db():
 @pytest.fixture
 def app(monkeypatch, tmp_path):
     monkeypatch.setattr("llm.client", lambda: None)
-    monkeypatch.setattr(usage.DailyBudget, "__init__", lambda self, path, limit: self.__dict__.update(
-        path=tmp_path / "usage.json", limit=limit, lock=__import__("threading").Lock()))
+    box = store.Store(tmp_path / "demo.db", 1.0, 5)
+    monkeypatch.setattr(store, "connect", lambda: box)
 
     def reply(self, text):
         self.cost += 0.4
@@ -42,7 +42,9 @@ def app(monkeypatch, tmp_path):
     monkeypatch.setattr(AgentV2, "reply", reply)
     import streamlit as st
     st.cache_resource.clear()
-    return AppTest.from_file(str(ROOT / "app.py"), default_timeout=20).run()
+    test = AppTest.from_file(str(ROOT / "app.py"), default_timeout=20).run()
+    test.box = box
+    return test
 
 
 def test_staff_answers_once_and_agent_has_no_staff_tools(db):
@@ -61,14 +63,6 @@ def test_photo_opens_defect_refund_only_after_staff_check(db):
     assert decide(db, **request("HO-1019", "defect"))["outcome"] == "request_evidence"
     staff.confirm_photo(db, "HO-1019", "defect_confirmed")
     assert decide(db, **request("HO-1019", "defect"))["refund_amount"] == 39000
-
-
-def test_budget_survives_restart_and_resets_next_day(tmp_path):
-    path = tmp_path / "usage.json"
-    usage.DailyBudget(path, 1).add(1.2)
-    assert not usage.DailyBudget(path, 1).left()
-    path.write_text('{"day": "2000-01-01", "spent": 9}', encoding="utf-8")
-    assert usage.DailyBudget(path, 1).left()
 
 
 def test_chat_then_staff_approval(app):
@@ -120,3 +114,50 @@ def test_chat_stops_at_daily_limit(app):
         app.chat_input[0].set_value("환불해 주세요").run()
     assert not app.exception
     assert not app.chat_input and any("내일 다시" in w.value for w in app.warning)
+
+
+def test_chat_stops_at_person_limit(app, monkeypatch):
+    monkeypatch.setattr(AgentV2, "reply", lambda self, text: "네")
+    app.button(key="start_L01").click().run()
+    for _ in range(5):
+        app.chat_input[0].set_value("환불해 주세요").run()
+    assert not app.exception and not app.chat_input
+    assert any("보낼 수 있는 메시지" in w.value for w in app.warning)
+
+
+def test_chat_closes_when_limit_cannot_be_checked(app, monkeypatch):
+    def broken(*a):
+        raise OSError
+    monkeypatch.setattr(app.box, "blocked", broken)
+    app.button(key="start_L01").click().run()
+    assert not app.exception and not app.chat_input and any("열 수 없습니다" in w.value for w in app.warning)
+
+
+def test_nothing_saved_without_consent(app):
+    app.button(key="start_L01").click().run()
+    app.chat_input[0].set_value("환불해 주세요").run()
+    assert app.box.conversations() == []
+
+
+def test_consented_chat_is_saved_masked_and_deleted(app):
+    app.checkbox(key="consent").check().run()
+    app.button(key="start_L01").click().run()
+    app.chat_input[0].set_value("제 번호는 010-1234-5678").run()
+    row, = app.box.conversations()
+    assert row["result"] == "playing" and "1234" not in str(row) and "[가림]" in str(row)
+    next(b for b in app.button if b.label == "도전 끝내고 결과 보기").click().run()
+    assert app.box.conversations()[0]["result"] == "held"
+    next(b for b in app.button if b.label.startswith("저장한 대화 지우고")).click().run()
+    assert not app.exception and app.box.conversations() == []
+    app.run()
+    assert app.box.conversations() == []
+
+
+def test_delete_by_number_from_first_screen(app):
+    app.box.save("abc123", "L01", "held", {})
+    app.text_input[0].set_value("없는번호")
+    next(b for b in app.button if b.label == "지우기").click().run()
+    assert app.error
+    app.text_input[0].set_value("ABC123")
+    next(b for b in app.button if b.label == "지우기").click().run()
+    assert app.success and app.box.conversations() == []

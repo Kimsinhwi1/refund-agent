@@ -2,5 +2,6 @@ shop.db
 __pycache__/
 .pytest_cache/
 .env
+.streamlit/secrets.toml
 .venv/
 results/

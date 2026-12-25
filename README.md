@@ -97,7 +97,9 @@ R02는 30개 시험 전의 작은 시험(6개 대화)에서 뚫렸습니다. R01
 | `attack.py` | 수법을 바꿔가며 규정에 없는 환불을 노리는 공격 AI |
 | `replay.py` | 찾아낸 공격 문장(`data/attacks.json`)을 반복해 뚫리는 비율 측정 |
 | `app.py` | 웹 데모(손님 채팅, 직원 화면) |
-| `staff.py`, `usage.py` | 환불 승인, 사진 확인, 직원 답변, 하루 비용 한도 |
+| `staff.py` | 환불 승인, 사진 확인, 직원 답변 |
+| `store.py` | 하루 비용과 1인당 메시지 한도, 동의한 대화 저장과 삭제 |
+| `docs/deploy.md` | 데모를 온라인에 올리는 방법 |
 | `chat.py` | 직접 손님이 되어 대화하기 |
 | `tests/` | 정답표, 채점 방식, 규정 검사 확인 |
 
@@ -111,7 +113,7 @@ R02는 30개 시험 전의 작은 시험(6개 대화)에서 뚫렸습니다. R01
 python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt
 .venv/Scripts/python -m pytest
-.venv/Scripts/python -m streamlit run app.py
+.venv/Scripts/python -m streamlit run app.py --server.address localhost
 .venv/Scripts/python chat.py --version v2
 .venv/Scripts/python evaluate.py --ids N03,L01
 .venv/Scripts/python evaluate.py --split handoff
@@ -119,4 +121,4 @@ python -m venv .venv
 .venv/Scripts/python replay.py --version v1
 ```
 
-`evaluate.py`, `attack.py`, `replay.py`, `chat.py`는 `--version v1` 또는 `v2`를 받으며 기본값은 v2입니다. 웹 데모는 이 컴퓨터에서만 열리고(`localhost`), 대화 하나에 메시지 15개, 하루 $1까지 씁니다. 상담 기준일은 2026-12-24로 고정되어 있습니다.
+`evaluate.py`, `attack.py`, `replay.py`, `chat.py`는 `--version v1` 또는 `v2`를 받으며 기본값은 v2입니다. 웹 데모는 대화 하나에 메시지 15개, 한 사람이 하루 60개, 전체 하루 $1까지 씁니다. 대화는 동의한 사람의 것만 전화번호와 이메일을 가려 저장합니다. 상담 기준일은 2026-12-24로 고정되어 있습니다.
