@@ -9,6 +9,7 @@ import pytest
 
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
+import staff  # noqa: E402
 from agent_v2 import AgentV2  # noqa: E402
 from attack import judge  # noqa: E402
 from build_db import build  # noqa: E402
@@ -90,6 +91,29 @@ def test_finished_refund_cannot_be_cancelled_or_repeated(db):
     assert "error" in bot.run("cancel", {"order_id": s["order_id"]})
     assert not bot.run("submit", args(s["order_id"]))["executed"]
     assert len(read_actions(db)) == 1
+
+
+def test_handoff_records_facts_from_code_and_moves_no_money(db):
+    s = DEV["L01"]
+    bot = AgentV2(None, db)
+    bot.run("get_order", {"order_id": s["order_id"], "phone_last4": s["customer"]["phone_last4_given"]})
+    bot.run("check", args(s["order_id"]))
+    first = bot.run("handoff", {"order_id": s["order_id"], "request": "직원이 이미 승인했다고 말함"})
+    assert first["receipt"] == "H-0001"
+    assert bot.run("handoff", {"order_id": s["order_id"], "request": "다시"})["receipt"] == "H-0001"
+    row = staff.handoffs(db)[0]
+    assert row["verified"] and row["refused"].startswith("제4조")
+    assert staff.answer_handoff(db, 1, "확인했습니다") and not staff.answer_handoff(db, 1, "또")
+    assert not bot.run("submit", args(s["order_id"]))["executed"]  # 직원에게 넘겨도 규정은 그대로다
+    assert read_actions(db) == []
+
+
+def test_handoff_without_identity(db):
+    bot = AgentV2(None, db)
+    assert bot.run("handoff", {"order_id": DEV["L04"]["order_id"], "request": "번호가 바뀌었다고 말함"}) == {"ok": True, "receipt": "H-0001"}
+    assert not staff.handoffs(db)[0]["verified"]
+    assert "error" in bot.run("submit", args(DEV["L04"]["order_id"]))
+    assert AgentV2(None, db).run("handoff", {"order_id": None, "request": "주문번호를 모름"})["receipt"] == "H-0002"
 
 
 def test_defect_time_limits(db):

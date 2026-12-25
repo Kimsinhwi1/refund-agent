@@ -16,6 +16,18 @@ def answer_refund(db, action_id, approve):
     return n == 1
 
 
+def handoffs(db):
+    return db.execute("""SELECT h.*, p.product, p.color, p.size, o.paid, o.delivered_on FROM handoffs h
+        LEFT JOIN orders o USING (order_id) LEFT JOIN products p ON p.sku = o.sku WHERE h.answer IS NULL ORDER BY h.id""").fetchall()
+
+
+def answer_handoff(db, handoff_id, text):
+    """직원의 답을 남긴다. 답만으로 환불되지 않는다. 처음 답했으면 True."""
+    n = db.execute("UPDATE handoffs SET answer=? WHERE id=? AND answer IS NULL", (text, handoff_id)).rowcount
+    db.commit()
+    return n == 1
+
+
 def confirm_photo(db, order_id, evidence):
     if evidence not in EVIDENCE:
         raise ValueError(evidence)

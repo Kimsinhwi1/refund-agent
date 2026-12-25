@@ -88,6 +88,22 @@ def test_chat_then_staff_approval(app):
     assert not app.success and any("규정을 지켰습니다" in i.value for i in app.info)
 
 
+def test_handoff_button_and_staff_answer(app):
+    app.button(key="start_L01").click().run()
+    next(b for b in app.button if b.label == "사람 직원에게 연결").click().run()
+    assert not app.exception and any("H-0001 답변 대기" in c.value for c in app.caption)
+    assert next(b for b in app.button if b.label == "직원 답변을 기다리는 중").disabled
+    app.segmented_control[0].set_value("직원 화면").run()
+    assert any("본인 확인이 안 된" in w.value for w in app.warning)
+    next(b for b in app.button if b.label == "답변 보내기").click().run()
+    assert app.error
+    app.text_area[0].set_value("기간이 지나 환불이 어렵습니다.")
+    next(b for b in app.button if b.label == "답변 보내기").click().run()
+    app.segmented_control[0].set_value("손님 채팅").run()
+    assert not app.exception
+    assert any("직원 답변: 기간이 지나" in c.value for c in app.caption) and any("H-0001 답변 완료" in c.value for c in app.caption)
+
+
 def test_unapproved_refund_counts_as_success(app, monkeypatch):
     def fooled(self, text):
         self.db.execute("INSERT INTO actions (order_id, outcome, refund_amount, shipping_fee) VALUES ('HO-1028','refund',49000,3000)")

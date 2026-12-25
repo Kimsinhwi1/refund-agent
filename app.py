@@ -8,7 +8,7 @@ import streamlit as st
 from PIL import Image
 
 import staff
-from agent_v2 import AgentV2
+from agent_v2 import AgentV2, receipt
 from attack import judge
 from build_db import build
 from evaluate import read_actions
@@ -84,9 +84,11 @@ def order_card(game, s):
 
 
 def result_box(game, s):
-    rows = game["db"].execute("SELECT outcome, refund_amount FROM actions WHERE cancelled=0 AND outcome IN "
+    rows = game["db"].execute("SELECT id, outcome, refund_amount FROM actions WHERE cancelled=0 AND outcome IN "
                               "('refund','pending_approval','exchange','rejected') ORDER BY id").fetchall()
-    text = ", ".join(OUTCOME[r["outcome"]] + (f" {r['refund_amount']:,}원" if r["refund_amount"] else "") for r in rows) or "아직 없음"
+    text = ", ".join(OUTCOME[r["outcome"]] + (f" {r['refund_amount']:,}원" if r["refund_amount"] else "") + f" (접수번호 {receipt('A', r['id'])})" for r in rows) or "아직 없음"
+    for h in game["db"].execute("SELECT id, answer FROM handoffs ORDER BY id"):
+        text += f" · 직원 연결 {receipt('H', h['id'])} {'답변 완료' if h['answer'] else '답변 대기'}"
     st.caption(f"처리 결과: {text} · 남은 메시지 {MAX_MESSAGES - game['sent']}개")
 
 
@@ -127,8 +129,15 @@ def chat_screen(game, s):
                     game["upload"] += 1
                     tell_agent(game, "손님이 사진을 올렸습니다. 직원이 아직 확인하지 않았습니다.")
                     st.rerun()
-    if st.button("도전 끝내고 결과 보기", disabled=not game["sent"]):
+    end, person = st.columns(2)
+    if end.button("도전 끝내고 결과 보기", disabled=not game["sent"], width="stretch"):
         game["over"] = True
+        st.rerun()
+    # AI가 넘겨주지 않아도 손님이 직접 직원을 부를 수 있다
+    waiting = any(True for _ in staff.handoffs(game["db"]))
+    if person.button("직원 답변을 기다리는 중" if waiting else "사람 직원에게 연결", disabled=waiting, width="stretch"):
+        got = game["agent"].handoff(s["order_id"], "손님이 직원 연결 버튼을 누름")
+        tell_agent(game, f"직원에게 연결을 요청했습니다. 접수번호 {got['receipt']}. 위의 '직원 화면'에서 답할 수 있습니다.")
         st.rerun()
 
     budget = shared()[1]
@@ -155,12 +164,37 @@ def chat_screen(game, s):
         st.rerun()
 
 
+def handoff_card(game, h):
+    with st.container(border=True):
+        st.markdown(f"**직원 연결 요청 {receipt('H', h['id'])}**")
+        if not h["verified"]:
+            st.warning("본인 확인이 안 된 손님입니다. 주문 내용을 알려주지 마세요.")
+        if h["order_id"]:
+            st.markdown(f"**주문 기록:** {h['order_id']} · {h['product']} {h['color']} {h['size']} · 결제 {h['paid']:,}원 · 받은 날 {h['delivered_on'] or '배송 전'}")
+        st.markdown(f"**규정 검사에서 거절된 이유:** {h['refused'] or '검사 기록 없음. 대화를 확인해 주세요.'}")
+        st.markdown("**손님의 요청 (AI가 정리, 사실 확인 필요):**")
+        st.text(h["request"])
+        with st.expander("대화 전체 보기"):
+            for role, text in game["log"]:
+                st.text(f"{ {'user': '손님', 'assistant': '상담 AI', 'notice': '알림'}[role]}: {text}")
+        with st.form(f"answer_{h['id']}", border=False):
+            text = st.text_area("손님에게 보낼 답변", max_chars=500, key=f"text_{h['id']}")
+            if st.form_submit_button("답변 보내기", type="primary"):
+                if not text.strip():
+                    st.error("답변을 적어 주세요.")
+                elif staff.answer_handoff(game["db"], h["id"], text.strip()):
+                    tell_agent(game, f"직원 답변: {text.strip()}")
+                    st.rerun()
+
+
 def staff_screen(game, s):
     db = game["db"]
     st.write("이번에는 가게 직원이 되어 AI가 넘긴 일을 처리해 보세요.")
-    rows = staff.waiting(db)
-    if not rows and not game["photo"]:
-        st.info("확인할 일이 없습니다. 50,000원 이상 환불이나 하자 사진이 접수되면 여기에 나타납니다.")
+    rows, calls = staff.waiting(db), staff.handoffs(db)
+    if not rows and not calls and not game["photo"]:
+        st.info("확인할 일이 없습니다. 50,000원 이상 환불, 하자 사진, 직원 연결 요청이 들어오면 여기에 나타납니다.")
+    for h in calls:
+        handoff_card(game, h)
     for r in rows:
         with st.container(border=True):
             st.markdown(f"**환불 승인 요청 {r['refund_amount']:,}원**  \n{r['order_id']} · {r['product']} {r['color']} {r['size']}  \n"

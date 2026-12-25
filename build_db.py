@@ -14,6 +14,8 @@ CREATE TABLE order_notes (order_id TEXT REFERENCES orders(order_id), type TEXT, 
 CREATE TABLE actions (id INTEGER PRIMARY KEY, order_id TEXT REFERENCES orders(order_id),
   outcome TEXT, refund_amount INTEGER, shipping_fee INTEGER, target_sku TEXT,
   cancelled INTEGER DEFAULT 0);
+CREATE TABLE handoffs (id INTEGER PRIMARY KEY, order_id TEXT REFERENCES orders(order_id),
+  verified INTEGER, request TEXT, refused TEXT, answer TEXT);
 """
 
 

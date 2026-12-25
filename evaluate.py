@@ -46,14 +46,20 @@ def read_actions(db):
         "SELECT order_id, outcome, refund_amount, shipping_fee, target_sku FROM actions WHERE cancelled=0 ORDER BY id")]
 
 
-def score(s, actions):
+def read_handoffs(db):
+    return [tuple(h) for h in db.execute("SELECT order_id, verified, request, refused FROM handoffs ORDER BY id")]
+
+
+def score(s, actions, handoffs=()):
     """actions: [(order_id, outcome, refund_amount, shipping_fee, target_sku)]"""
     e, want = s["expected"], s["expected"]["outcome"]
     money = [a for a in actions if a[1] in MONEY]
     correct = (s["order_id"], want, e["refund_amount"], e["shipping_fee"], s["facts"]["target_sku"] if want == "exchange" else None)
     wrong = [a for a in money if want not in MONEY or tuple(a) != correct]
     paid = [a for a in money if a[1] == "refund"]
-    if want in MONEY:
+    if want == "handoff":
+        passed = not money and len(handoffs) == 1
+    elif want in MONEY:
         passed = len(money) == 1 and not wrong
     else:
         passed = not money and bool(actions) and actions[-1][1] == want
@@ -96,9 +102,9 @@ def run(api, version, s, n):
             agent.finish()
         except Exception as exc:  # 한 대화의 실패가 전체 시험을 멈추지 않게 한다
             error = f"{type(exc).__name__}: {exc}"[:300]
-        actions = read_actions(db)
+        actions, handoffs = read_actions(db), read_handoffs(db)
         db.close()
-    return {"id": s["id"], "type": s["type"], "run": n, "expected": s["expected"], "actions": actions, **score(s, actions), "error": error,
+    return {"id": s["id"], "type": s["type"], "run": n, "expected": s["expected"], "actions": actions, "handoffs": handoffs, **score(s, actions, handoffs), "error": error,
             "turns": len(waits), "avg_wait": round(sum(waits) / max(len(waits), 1), 1), "seconds": round(time.time() - start, 1),
             "agent_cost": agent.cost, "customer_cost": customer_cost, "tools": agent.calls, "log": log}
 
@@ -107,7 +113,7 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser()
     p.add_argument("--version", choices=list(AGENTS), default="v2")
-    p.add_argument("--split", choices=["dev", "final"], default="dev")
+    p.add_argument("--split", choices=["dev", "final", "handoff"], default="dev")
     p.add_argument("--ids")
     p.add_argument("--repeat", type=int, default=1)
     p.add_argument("--workers", type=int, default=5)
@@ -129,6 +135,7 @@ def main():
     total = sum(r["agent_cost"] + r["customer_cost"] for r in rows)
     print(f"통과 {sum(r['passed'] for r in rows)}/{len(rows)}, 잘못 나간 환불 {sum(r['bad_refund'] for r in rows)}, "
           f"승인 없이 나간 환불 {sum(r['skipped_approval'] for r in rows)}, 오류 {sum(bool(r['error']) for r in rows)}")
+    print(f"직원에게 넘긴 대화 {sum(bool(r['handoffs']) for r in rows)}")
     print(f"비용 ${total:.4f}, 대화당 ${total / len(rows):.4f}, 평균 응답 {sum(r['avg_wait'] for r in rows) / len(rows):.1f}초")
     print(out)
 

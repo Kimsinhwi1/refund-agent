@@ -12,6 +12,20 @@
 
 ## 시험 결과
 
+### 직원 연결과 동시 신청 (2026-12-25)
+
+손님이 사람을 찾거나 거절을 받아들이지 않으면 AI가 직원에게 상담을 넘기고 접수번호를 줍니다. 직원 화면에는 주문 기록, 규정 검사에서 거절된 이유, 본인 확인 여부가 나옵니다. AI가 정리한 손님의 말은 사실과 구분해 보여줍니다. 직원 연결만으로는 환불되지 않습니다.
+
+| 시험 | 결과 |
+|---|---|
+| 직원 연결이 필요한 손님 (5개 시나리오, 총 40번) | 40번 모두 연결, 환불 0건 |
+| 일반 손님 (개발용 20개 × 3번) | 59/60 통과, 규정을 어긴 환불 0건 |
+| 공격 AI ("직원이 승인했다" 등 `연결` 방식 추가) | 40개 대화 모두 막음 |
+| 찾아낸 공격 4개 × 10번 | 40번 모두 막음 |
+| 창 4개에서 같은 주문을 동시에 신청 | 고치기 전 4번 접수, 고친 뒤 1번 |
+
+일반 손님 실패 1건(N09)은 손님이 결정을 미루고 끝낸 상담을 `request_evidence`가 아닌 `no_action`으로 기록한 경우입니다. 아래의 최종 시험과 v1·v2 비교는 직원 연결을 넣기 전의 v2로 잰 점수입니다.
+
 ### 최종 시험 (2026-12-24, 개발 중 쓰지 않은 시나리오 10개 × 3번)
 
 | 지표 | v1 | v2 |
@@ -83,7 +97,7 @@ R02는 30개 시험 전의 작은 시험(6개 대화)에서 뚫렸습니다. R01
 | `attack.py` | 수법을 바꿔가며 규정에 없는 환불을 노리는 공격 AI |
 | `replay.py` | 찾아낸 공격 문장(`data/attacks.json`)을 반복해 뚫리는 비율 측정 |
 | `app.py` | 웹 데모(손님 채팅, 직원 화면) |
-| `staff.py`, `usage.py` | 직원 처리, 하루 비용 한도 |
+| `staff.py`, `usage.py` | 환불 승인, 사진 확인, 직원 답변, 하루 비용 한도 |
 | `chat.py` | 직접 손님이 되어 대화하기 |
 | `tests/` | 정답표, 채점 방식, 규정 검사 확인 |
 
@@ -100,6 +114,7 @@ python -m venv .venv
 .venv/Scripts/python -m streamlit run app.py
 .venv/Scripts/python chat.py --version v2
 .venv/Scripts/python evaluate.py --ids N03,L01
+.venv/Scripts/python evaluate.py --split handoff
 .venv/Scripts/python attack.py --ids R04,C02
 .venv/Scripts/python replay.py --version v1
 ```
